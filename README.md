@@ -1,16 +1,51 @@
-# React + Vite
+# Tractor Hishob Management
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A web-based Tractor Management and Hishob Application built to simplify tractor business operations.
 
-Currently, two official plugins are available:
+## Features
+- Owner Registration and Login
+- Dashboard
+- Tractor Management
+- Customer Management
+- Add Work Records
+- Work and Payment Tracking
+- Income and Pending Amount Management
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Technology Stack
 
-## React Compiler
+**Frontend**
+- React.js
+- HTML
+- CSS
+- JavaScript
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Backend**
+- Node.js
+- Express.js
+- MongoDB
 
-## Expanding the ESLint configuration
+## Project Structure
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `src/` – React frontend
+- `backend/` – Node.js backend
+- `public/` – Public assets
+
+## Installation
+
+### Frontend
+```bash
+npm install
+npm run dev
+```
+
+### Backend
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+## Developer
+PC Creation
+
+Developed by Prajkta Chavan.
