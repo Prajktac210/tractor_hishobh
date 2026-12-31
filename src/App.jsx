@@ -14,7 +14,7 @@ import Tractors from "./pages/Tractors";
 import Auth from "./pages/Auth";
 import Customers from "./pages/Customers";
 import AddWork from "./pages/AddWork";
-
+import CustomerHistory from "./pages/CustomerHistory";
 import "./App.css";
 
 function ProtectedRoute({ children }) {
@@ -75,7 +75,16 @@ function App() {
             </ProtectedRoute>
           }
         />
-
+<Route
+  path="/customers/:id/history"
+  element={
+    <ProtectedRoute>
+      <DashboardLayout>
+        <CustomerHistory />
+      </DashboardLayout>
+    </ProtectedRoute>
+  }
+/>
         <Route
           path="/add-work"
           element={

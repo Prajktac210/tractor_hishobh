@@ -14,6 +14,9 @@ function AddWork() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  const [timeUnit, setTimeUnit] = useState("Hours");
+  const [acreUnit, setAcreUnit] = useState("Custom");
+
   const [formData, setFormData] = useState({
     customerId: "",
     tractorId: "",
@@ -24,7 +27,6 @@ function AddWork() {
     description: ""
   });
 
-  // FETCH CUSTOMERS AND TRACTORS
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -33,7 +35,6 @@ function AddWork() {
 
         setCustomers(customerData.customers || []);
         setTractors(tractorData.data || []);
-
       } catch (err) {
         setError(err.message);
       } finally {
@@ -44,7 +45,6 @@ function AddWork() {
     fetchData();
   }, []);
 
-  // HANDLE INPUT CHANGE
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -57,12 +57,14 @@ function AddWork() {
     setSuccess("");
   };
 
-  // AUTOMATIC TOTAL CALCULATION
-  const totalAmount =
-    Number(formData.quantity || 0) *
-    Number(formData.rate || 0);
+  const quantityInHours =
+    formData.workType === "Hourly" && timeUnit === "Minutes"
+      ? Number(formData.quantity || 0) / 60
+      : Number(formData.quantity || 0);
 
-  // SAVE WORK
+  const totalAmount =
+    quantityInHours * Number(formData.rate || 0);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -72,7 +74,7 @@ function AddWork() {
     try {
       await addWork({
         ...formData,
-        quantity: Number(formData.quantity),
+        quantity: quantityInHours,
         rate: Number(formData.rate)
       });
 
@@ -87,6 +89,9 @@ function AddWork() {
         rate: "",
         description: ""
       });
+
+      setTimeUnit("Hours");
+      setAcreUnit("Custom");
 
     } catch (err) {
       setError(err.message);
@@ -103,7 +108,6 @@ function AddWork() {
 
   return (
     <div className="page-container">
-
       <div className="page-heading">
         <div>
           <h2>Add New Work</h2>
@@ -115,15 +119,11 @@ function AddWork() {
       {success && <p className="success-message">{success}</p>}
 
       <div className="table-container customer-form">
-
         <form onSubmit={handleSubmit}>
-
           <div className="form-grid">
 
-            {/* CUSTOMER */}
             <div>
               <label>Select Customer</label>
-
               <select
                 name="customerId"
                 value={formData.customerId}
@@ -131,23 +131,16 @@ function AddWork() {
                 required
               >
                 <option value="">Select Customer</option>
-
                 {customers.map((customer) => (
                   <option key={customer._id} value={customer._id}>
                     {customer.customerName}
                   </option>
                 ))}
               </select>
-
-              {customers.length === 0 && (
-                <small>No customers available. Add a customer first.</small>
-              )}
             </div>
 
-            {/* TRACTOR */}
             <div>
               <label>Select Tractor</label>
-
               <select
                 name="tractorId"
                 value={formData.tractorId}
@@ -155,23 +148,16 @@ function AddWork() {
                 required
               >
                 <option value="">Select Tractor</option>
-
                 {tractors.map((tractor) => (
                   <option key={tractor._id} value={tractor._id}>
                     {tractor.tractorName} - {tractor.registrationNumber}
                   </option>
                 ))}
               </select>
-
-              {tractors.length === 0 && (
-                <small>No tractors available. Add a tractor first.</small>
-              )}
             </div>
 
-            {/* WORK DATE */}
             <div>
               <label>Work Date</label>
-
               <input
                 type="date"
                 name="workDate"
@@ -181,25 +167,72 @@ function AddWork() {
               />
             </div>
 
-            {/* WORK TYPE */}
             <div>
               <label>Calculation Method</label>
-
               <select
                 name="workType"
                 value={formData.workType}
-                onChange={handleChange}
+                onChange={(e) => {
+                  handleChange(e);
+                  setTimeUnit("Hours");
+                  setAcreUnit("Custom");
+                }}
               >
                 <option value="Hourly">Hourly</option>
                 <option value="Per Acre">Per Acre</option>
               </select>
             </div>
 
-            {/* QUANTITY */}
+            {formData.workType === "Hourly" && (
+              <div>
+                <label>Work Time Unit</label>
+                <select
+                  value={timeUnit}
+                  onChange={(e) => {
+                    setTimeUnit(e.target.value);
+                    setFormData((prev) => ({
+                      ...prev,
+                      quantity: ""
+                    }));
+                  }}
+                >
+                  <option value="Hours">Hours</option>
+                  <option value="Minutes">Minutes</option>
+                </select>
+              </div>
+            )}
+
+            {formData.workType === "Per Acre" && (
+              <div>
+                <label>Select Acre Quantity</label>
+                <select
+                  value={acreUnit}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setAcreUnit(value);
+
+                    setFormData((prev) => ({
+                      ...prev,
+                      quantity:
+                        value === "Custom" ? "" : value
+                    }));
+                  }}
+                >
+                  <option value="Custom">Custom Quantity</option>
+                  <option value="0.25">पाव एकर (0.25)</option>
+                  <option value="0.5">अर्धा एकर (0.50)</option>
+                  <option value="0.75">पाऊण एकर (0.75)</option>
+                  <option value="1">1 एकर</option>
+                  <option value="1.5">दीड एकर (1.50)</option>
+                  <option value="2">2 एकर</option>
+                </select>
+              </div>
+            )}
+
             <div>
               <label>
                 {formData.workType === "Hourly"
-                  ? "Total Hours"
+                  ? `Total ${timeUnit}`
                   : "Total Acres"}
               </label>
 
@@ -208,23 +241,35 @@ function AddWork() {
                 name="quantity"
                 value={formData.quantity}
                 onChange={handleChange}
-                min="0.01"
-                step="any"
+                min={
+                  timeUnit === "Minutes" &&
+                  formData.workType === "Hourly"
+                    ? "1"
+                    : "0.01"
+                }
+                step={
+                  timeUnit === "Minutes" &&
+                  formData.workType === "Hourly"
+                    ? "1"
+                    : "any"
+                }
                 placeholder={
                   formData.workType === "Hourly"
-                    ? "Enter total hours"
+                    ? `Enter total ${timeUnit.toLowerCase()}`
                     : "Enter total acres"
+                }
+                readOnly={
+                  formData.workType === "Per Acre" &&
+                  acreUnit !== "Custom"
                 }
                 required
               />
             </div>
 
-            {/* RATE */}
             <div>
               <label>
                 Rate per {formData.workType === "Hourly" ? "Hour" : "Acre"} (₹)
               </label>
-
               <input
                 type="number"
                 name="rate"
@@ -237,10 +282,28 @@ function AddWork() {
               />
             </div>
 
-            {/* DESCRIPTION */}
+            {formData.workType === "Hourly" &&
+              timeUnit === "Minutes" &&
+              Number(formData.quantity) > 0 && (
+                <div className="full-width">
+                  <p>
+                    {formData.quantity} Minutes ={" "}
+                    {quantityInHours.toFixed(4)} Hours
+                  </p>
+                </div>
+              )}
+
+            {formData.workType === "Per Acre" &&
+              Number(formData.quantity) > 0 && (
+                <div className="full-width">
+                  <p>
+                    Total Area: {Number(formData.quantity).toFixed(2)} Acres
+                  </p>
+                </div>
+              )}
+
             <div className="full-width">
               <label>Work Description</label>
-
               <textarea
                 name="description"
                 value={formData.description}
@@ -249,11 +312,8 @@ function AddWork() {
               />
             </div>
 
-            {/* TOTAL AMOUNT */}
             <div className="full-width">
-              <h3>
-                Total Amount: ₹{totalAmount.toFixed(2)}
-              </h3>
+              <h3>Total Amount: ₹{totalAmount.toFixed(2)}</h3>
             </div>
 
           </div>
@@ -261,11 +321,8 @@ function AddWork() {
           <button type="submit" className="add-btn">
             Save Work
           </button>
-
         </form>
-
       </div>
-
     </div>
   );
 }

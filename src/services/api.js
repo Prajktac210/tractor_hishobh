@@ -230,3 +230,22 @@ export const getAllWorks = async () => {
 
   return data;
 };
+// GET CUSTOMER-WISE WORK HISTORY
+export const getCustomerWorks = async (customerId) => {
+  const response = await fetch(
+    `${API_URL}/works/customer/${customerId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`
+      }
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to fetch customer history");
+  }
+
+  return data;
+};

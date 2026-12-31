@@ -1,5 +1,6 @@
 
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   addCustomer,
   getAllCustomers,
@@ -8,6 +9,8 @@ import {
 } from "../services/api";
 
 function Customers() {
+  const navigate = useNavigate();
+
   const [showForm, setShowForm] = useState(false);
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,7 +26,6 @@ function Customers() {
     status: "Active"
   });
 
-  // FETCH CUSTOMERS
   const fetchCustomers = async () => {
     try {
       setLoading(true);
@@ -40,7 +42,6 @@ function Customers() {
     fetchCustomers();
   }, []);
 
-  // INPUT CHANGE
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -48,7 +49,6 @@ function Customers() {
     });
   };
 
-  // RESET FORM
   const resetForm = () => {
     setFormData({
       customerName: "",
@@ -61,7 +61,6 @@ function Customers() {
     setShowForm(false);
   };
 
-  // ADD OR UPDATE CUSTOMER
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -78,13 +77,11 @@ function Customers() {
 
       resetForm();
       await fetchCustomers();
-
     } catch (error) {
       setError(error.message);
     }
   };
 
-  // EDIT CUSTOMER
   const handleEdit = (customer) => {
     setFormData({
       customerName: customer.customerName || "",
@@ -100,7 +97,6 @@ function Customers() {
     setSuccess("");
   };
 
-  // DELETE CUSTOMER
   const handleDelete = async (id) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this customer?"
@@ -116,7 +112,6 @@ function Customers() {
 
       setSuccess("Customer Deleted Successfully!");
       await fetchCustomers();
-
     } catch (error) {
       setError(error.message);
     }
@@ -299,6 +294,7 @@ function Customers() {
                   <td>-</td>
                   <td>₹0</td>
                   <td>{customer.status}</td>
+
                   <td>
                     <button
                       className="edit-btn"
@@ -312,6 +308,15 @@ function Customers() {
                       onClick={() => handleDelete(customer._id)}
                     >
                       Delete
+                    </button>
+
+                    <button
+                      className="add-btn"
+                      onClick={() =>
+                        navigate(`/customers/${customer._id}/history`)
+                      }
+                    >
+                      View History
                     </button>
                   </td>
                 </tr>

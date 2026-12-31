@@ -112,7 +112,48 @@ exports.getAllWorks = async (req, res) => {
     })
       .populate("customerId", "customerName mobileNumber")
       .populate("tractorId", "tractorName")
-      .populate("driverId", "driverName")
+      .sort({ workDate: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: works.length,
+      works
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+
+// GET WORK HISTORY BY CUSTOMER
+exports.getWorksByCustomer = async (req, res) => {
+  try {
+    const { customerId } = req.params;
+
+    // Verify customer belongs to logged-in owner
+    const customer = await Customer.findOne({
+      _id: customerId,
+      ownerId: req.user.id
+    });
+
+    if (!customer) {
+      return res.status(404).json({
+        success: false,
+        message: "Customer not found."
+      });
+    }
+
+    // Fetch only selected customer's work
+    const works = await Work.find({
+      ownerId: req.user.id,
+      customerId: customerId
+    })
+      .populate("customerId", "customerName mobileNumber")
+      .populate("tractorId", "tractorName")
       .sort({ workDate: -1 });
 
     res.status(200).json({
