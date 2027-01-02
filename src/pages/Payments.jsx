@@ -30,7 +30,6 @@ function Payments() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // FETCH DATA
   const fetchData = async () => {
     try {
       setLoading(true);
@@ -44,7 +43,6 @@ function Payments() {
       setCustomers(customerData.customers || []);
       setWorks(workData.works || []);
       setPayments(paymentData.payments || []);
-
     } catch (err) {
       setError(err.message);
     } finally {
@@ -56,7 +54,6 @@ function Payments() {
     fetchData();
   }, []);
 
-  // SEARCH CUSTOMERS
   const filteredCustomers = customers.filter((customer) => {
     const search = customerSearch.toLowerCase().trim();
 
@@ -67,7 +64,6 @@ function Payments() {
     );
   });
 
-  // SELECT CUSTOMER
   const selectCustomer = (customer) => {
     setSelectedCustomer(customer._id);
 
@@ -82,13 +78,11 @@ function Payments() {
     setShowCustomerList(false);
   };
 
-  // CUSTOMER WORKS
   const customerWorks = works.filter(
     (work) =>
       (work.customerId?._id || work.customerId) === selectedCustomer
   );
 
-  // GET PAID AMOUNT
   const getPaidAmount = (workId) => {
     return payments
       .filter(
@@ -116,7 +110,6 @@ function Payments() {
     totalBill - receivedAmount
   );
 
-  // CUSTOMER TOTALS
   const customerTotal = customerWorks.reduce(
     (total, work) => total + Number(work.totalAmount || 0),
     0
@@ -132,7 +125,11 @@ function Payments() {
     customerTotal - customerReceived
   );
 
-  // ADD PAYMENT
+  const customerPayments = payments.filter(
+    (payment) =>
+      (payment.customerId?._id || payment.customerId) === selectedCustomer
+  );
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -173,7 +170,6 @@ function Payments() {
       setSelectedWork("");
 
       await fetchData();
-
     } catch (err) {
       setError(err.message);
     } finally {
@@ -190,9 +186,8 @@ function Payments() {
   }
 
   return (
-    <div className="page-container">
+    <div className="page-container payments-page">
 
-      {/* PAGE HEADING */}
       <div className="page-heading">
         <div>
           <h2>Payment Management</h2>
@@ -203,15 +198,11 @@ function Payments() {
       {error && <p className="error-message">{error}</p>}
       {success && <p className="success-message">{success}</p>}
 
-      {/* SEARCHABLE CUSTOMER */}
-      <div
-        className="table-container customer-form"
-        style={{ overflow: "visible" }}
-      >
+      {/* CUSTOMER SEARCH */}
+      <div className="table-container customer-form payment-customer-box">
         <h3>Select Customer</h3>
 
-        <div style={{ width: "100%" }}>
-
+        <div className="payment-customer-search">
           <input
             type="text"
             value={customerSearch}
@@ -227,89 +218,60 @@ function Payments() {
             onFocus={() => setShowCustomerList(true)}
             placeholder="Search customer name, mobile or village..."
             autoComplete="off"
-            style={{
-              width: "100%",
-              boxSizing: "border-box"
-            }}
           />
 
-          {/* CUSTOMER LIST */}
-          {showCustomerList && (
-            <div
-              style={{
-                position: "relative",
-                width: "100%",
-                marginTop: "8px",
-                background: "#fff",
-                border: "1px solid #ddd",
-                borderRadius: "8px",
-                overflow: "visible",
-                zIndex: 100,
-                boxShadow: "0 4px 12px rgba(0,0,0,0.08)"
+          {customerSearch && (
+            <button
+              type="button"
+              onClick={() => {
+                setCustomerSearch("");
+                setSelectedCustomer("");
+                setSelectedWork("");
+                setAmount("");
+                setShowCustomerList(false);
               }}
             >
-              {filteredCustomers.length === 0 ? (
-                <p style={{ padding: "14px", margin: 0 }}>
-                  No customer found.
-                </p>
-              ) : (
-                filteredCustomers.map((customer) => (
-                  <div
-                    key={customer._id}
-                    onMouseDown={() => selectCustomer(customer)}
-                    style={{
-                      padding: "14px 16px",
-                      cursor: "pointer",
-                      borderBottom: "1px solid #eee",
-                      boxSizing: "border-box",
-                      width: "100%"
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "#f1f5ff";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "#fff";
-                    }}
-                  >
-                    <strong
-                      style={{
-                        display: "block",
-                        color: "#172033"
-                      }}
-                    >
-                      {customer.customerName}
-                    </strong>
-
-                    <span
-                      style={{
-                        fontSize: "13px",
-                        color: "#777"
-                      }}
-                    >
-                      {customer.mobileNumber}
-                      {customer.village
-                        ? ` | ${customer.village}`
-                        : ""}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
+              ✕
+            </button>
           )}
         </div>
 
+        {showCustomerList && (
+          <div className="payment-customer-list">
+            {filteredCustomers.length === 0 ? (
+              <p className="payment-no-customer">
+                No customer found.
+              </p>
+            ) : (
+              filteredCustomers.map((customer) => (
+                <div
+                  key={customer._id}
+                  className="payment-customer-item"
+                  onMouseDown={() => selectCustomer(customer)}
+                >
+                  <strong>{customer.customerName}</strong>
+                  <span>
+                    {customer.mobileNumber}
+                    {customer.village ? ` | ${customer.village}` : ""}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
         {selectedCustomer && (
-          <p style={{ color: "green", fontSize: "13px" }}>
+          <p className="payment-selected-message">
             ✓ Customer Selected
           </p>
         )}
       </div>
 
-      {/* CUSTOMER PAYMENT SUMMARY */}
       {selectedCustomer && (
         <>
 
-          <div className="stats-container">
+          {/* CUSTOMER SUMMARY */}
+          <div className="stats-container payment-stats">
 
             <div className="stat-card">
               <h3>Total Bill</h3>
@@ -328,12 +290,11 @@ function Payments() {
 
           </div>
 
-          {/* ADD PAYMENT FORM */}
-          <div className="table-container customer-form">
+          {/* RECEIVE PAYMENT FORM */}
+          <div className="table-container customer-form payment-form">
             <h3>Receive Payment</h3>
 
             <form onSubmit={handleSubmit}>
-
               <div className="form-grid">
 
                 <div>
@@ -449,7 +410,7 @@ function Payments() {
 
               <button
                 type="submit"
-                className="add-btn"
+                className="add-btn payment-submit-btn"
                 disabled={saving || !selectedWork || pendingAmount <= 0}
               >
                 {saving ? "Saving..." : "Receive Payment"}
@@ -459,89 +420,139 @@ function Payments() {
           </div>
 
           {/* WORK PAYMENT DETAILS */}
-          <div className="table-container">
+          <div className="table-container payment-details-section">
             <h3>Customer Work Payments</h3>
 
-            <table>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Work Type</th>
-                  <th>Total Bill</th>
-                  <th>Received</th>
-                  <th>Pending</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {customerWorks.length === 0 ? (
+            <div className="payment-desktop-table">
+              <table>
+                <thead>
                   <tr>
-                    <td colSpan="6">No work records found.</td>
+                    <th>Date</th>
+                    <th>Work Type</th>
+                    <th>Total Bill</th>
+                    <th>Received</th>
+                    <th>Pending</th>
+                    <th>Status</th>
                   </tr>
-                ) : (
-                  customerWorks.map((work) => {
-                    const paid = getPaidAmount(work._id);
+                </thead>
 
-                    const pending = Math.max(
-                      0,
-                      Number(work.totalAmount) - paid
-                    );
+                <tbody>
+                  {customerWorks.length === 0 ? (
+                    <tr>
+                      <td colSpan="6">No work records found.</td>
+                    </tr>
+                  ) : (
+                    customerWorks.map((work) => {
+                      const paid = getPaidAmount(work._id);
+                      const pending = Math.max(
+                        0,
+                        Number(work.totalAmount) - paid
+                      );
 
-                    const status =
-                      pending === 0
-                        ? "Paid"
-                        : paid > 0
-                        ? "Partial"
-                        : "Pending";
+                      const status =
+                        pending === 0
+                          ? "Paid"
+                          : paid > 0
+                          ? "Partial"
+                          : "Pending";
 
-                    return (
-                      <tr key={work._id}>
-                        <td>
-                          {new Date(work.workDate).toLocaleDateString("en-IN")}
-                        </td>
-                        <td>{work.workType}</td>
-                        <td>₹{work.totalAmount}</td>
-                        <td>₹{paid}</td>
-                        <td>₹{pending}</td>
-                        <td>{status}</td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
+                      return (
+                        <tr key={work._id}>
+                          <td>
+                            {new Date(work.workDate).toLocaleDateString("en-IN")}
+                          </td>
+                          <td>{work.workType}</td>
+                          <td>₹{work.totalAmount}</td>
+                          <td>₹{paid}</td>
+                          <td>₹{pending}</td>
+                          <td>{status}</td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="payment-mobile-cards">
+              {customerWorks.length === 0 ? (
+                <p className="payment-empty">No work records found.</p>
+              ) : (
+                customerWorks.map((work) => {
+                  const paid = getPaidAmount(work._id);
+                  const pending = Math.max(
+                    0,
+                    Number(work.totalAmount) - paid
+                  );
+
+                  const status =
+                    pending === 0
+                      ? "Paid"
+                      : paid > 0
+                      ? "Partial"
+                      : "Pending";
+
+                  return (
+                    <div className="payment-mobile-card" key={work._id}>
+                      <div className="payment-card-heading">
+                        <strong>{work.workType}</strong>
+                        <span className={`payment-status ${status.toLowerCase()}`}>
+                          {status}
+                        </span>
+                      </div>
+
+                      <div className="payment-card-details">
+                        <div>
+                          <span>Date</span>
+                          <strong>
+                            {new Date(work.workDate).toLocaleDateString("en-IN")}
+                          </strong>
+                        </div>
+
+                        <div>
+                          <span>Total Bill</span>
+                          <strong>₹{work.totalAmount}</strong>
+                        </div>
+
+                        <div>
+                          <span>Received</span>
+                          <strong>₹{paid}</strong>
+                        </div>
+
+                        <div>
+                          <span>Pending</span>
+                          <strong>₹{pending}</strong>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
           </div>
 
           {/* PAYMENT HISTORY */}
-          <div className="table-container">
+          <div className="table-container payment-history-section">
             <h3>Payment History</h3>
 
-            <table>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Amount</th>
-                  <th>Payment Method</th>
-                  <th>Note</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {payments.filter(
-                  (payment) =>
-                    (payment.customerId?._id || payment.customerId) === selectedCustomer
-                ).length === 0 ? (
+            <div className="payment-desktop-table">
+              <table>
+                <thead>
                   <tr>
-                    <td colSpan="4">No payments received yet.</td>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Payment Method</th>
+                    <th>Note</th>
                   </tr>
-                ) : (
-                  payments
-                    .filter(
-                      (payment) =>
-                        (payment.customerId?._id || payment.customerId) === selectedCustomer
-                    )
-                    .map((payment) => (
+                </thead>
+
+                <tbody>
+                  {customerPayments.length === 0 ? (
+                    <tr>
+                      <td colSpan="4">No payments received yet.</td>
+                    </tr>
+                  ) : (
+                    customerPayments.map((payment) => (
                       <tr key={payment._id}>
                         <td>
                           {new Date(payment.paymentDate).toLocaleDateString("en-IN")}
@@ -553,9 +564,45 @@ function Payments() {
                         <td>{payment.note || "-"}</td>
                       </tr>
                     ))
-                )}
-              </tbody>
-            </table>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="payment-mobile-cards">
+              {customerPayments.length === 0 ? (
+                <p className="payment-empty">
+                  No payments received yet.
+                </p>
+              ) : (
+                customerPayments.map((payment) => (
+                  <div className="payment-mobile-card" key={payment._id}>
+                    <div className="payment-card-heading">
+                      <strong>
+                        ₹{Number(payment.amount).toLocaleString("en-IN")}
+                      </strong>
+                      <span className="payment-method-badge">
+                        {payment.paymentMethod}
+                      </span>
+                    </div>
+
+                    <div className="payment-card-details">
+                      <div>
+                        <span>Payment Date</span>
+                        <strong>
+                          {new Date(payment.paymentDate).toLocaleDateString("en-IN")}
+                        </strong>
+                      </div>
+
+                      <div>
+                        <span>Note</span>
+                        <strong>{payment.note || "-"}</strong>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
 
         </>

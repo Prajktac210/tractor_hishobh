@@ -146,6 +146,18 @@ function Tractors() {
     }
   };
 
+  const openAddForm = () => {
+    if (showForm) {
+      handleCancel();
+    } else {
+      setEditingId(null);
+      setFormData(emptyForm);
+      setShowForm(true);
+      setError("");
+      setSuccess("");
+    }
+  };
+
   return (
     <div className="page-content">
 
@@ -157,17 +169,8 @@ function Tractors() {
 
         <button
           className="add-work-btn"
-          onClick={() => {
-            if (showForm) {
-              handleCancel();
-            } else {
-              setEditingId(null);
-              setFormData(emptyForm);
-              setShowForm(true);
-              setError("");
-              setSuccess("");
-            }
-          }}
+          type="button"
+          onClick={openAddForm}
         >
           {showForm ? "Cancel" : "+ Add New Tractor"}
         </button>
@@ -295,50 +298,112 @@ function Tractors() {
         )}
 
         {!loading && tractors.length > 0 && (
-          <div className="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Tractor Name</th>
-                  <th>Brand</th>
-                  <th>Model</th>
-                  <th>Registration No.</th>
-                  <th>HP</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {tractors.map((tractor) => (
-                  <tr key={tractor._id}>
-                    <td>{tractor.tractorName}</td>
-                    <td>{tractor.brand}</td>
-                    <td>{tractor.model}</td>
-                    <td>{tractor.registrationNumber}</td>
-                    <td>{tractor.horsepower || "-"}</td>
-                    <td>{tractor.status}</td>
-
-                    <td>
-                      <button
-                        className="edit-btn"
-                        onClick={() => handleEdit(tractor)}
-                      >
-                        ✏️ Edit
-                      </button>
-
-                      <button
-                        className="delete-btn"
-                        onClick={() => handleDelete(tractor._id)}
-                      >
-                        🗑️ Delete
-                      </button>
-                    </td>
+          <>
+            {/* Desktop Table */}
+            <div className="table-container tractor-desktop-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tractor Name</th>
+                    <th>Brand</th>
+                    <th>Model</th>
+                    <th>Registration No.</th>
+                    <th>HP</th>
+                    <th>Status</th>
+                    <th>Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+
+                <tbody>
+                  {tractors.map((tractor) => (
+                    <tr key={tractor._id}>
+                      <td>{tractor.tractorName}</td>
+                      <td>{tractor.brand}</td>
+                      <td>{tractor.model}</td>
+                      <td>{tractor.registrationNumber}</td>
+                      <td>{tractor.horsepower || "-"}</td>
+                      <td>{tractor.status}</td>
+
+                      <td>
+                        <button
+                          className="edit-btn"
+                          onClick={() => handleEdit(tractor)}
+                        >
+                          ✏️ Edit
+                        </button>
+
+                        <button
+                          className="delete-btn"
+                          onClick={() => handleDelete(tractor._id)}
+                        >
+                          🗑️ Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Tractor Cards */}
+            <div className="tractor-mobile-cards">
+              {tractors.map((tractor) => (
+                <div className="mobile-tractor-card" key={tractor._id}>
+                  <div className="mobile-tractor-heading">
+                    <div>
+                      <h4>{tractor.tractorName}</h4>
+                      <p>{tractor.brand} {tractor.model}</p>
+                    </div>
+
+                    <span
+                      className={`tractor-status ${
+                        tractor.status === "Active" ? "active" : "inactive"
+                      }`}
+                    >
+                      {tractor.status}
+                    </span>
+                  </div>
+
+                  <div className="mobile-tractor-details">
+                    <div>
+                      <span>Registration No.</span>
+                      <strong>{tractor.registrationNumber}</strong>
+                    </div>
+
+                    <div>
+                      <span>Horsepower</span>
+                      <strong>{tractor.horsepower || "-"} HP</strong>
+                    </div>
+
+                    <div>
+                      <span>Purchase Date</span>
+                      <strong>
+                        {tractor.purchaseDate
+                          ? tractor.purchaseDate.substring(0, 10)
+                          : "-"}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="mobile-tractor-actions">
+                    <button
+                      className="edit-btn"
+                      onClick={() => handleEdit(tractor)}
+                    >
+                      ✏️ Edit
+                    </button>
+
+                    <button
+                      className="delete-btn"
+                      onClick={() => handleDelete(tractor._id)}
+                    >
+                      🗑️ Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
 

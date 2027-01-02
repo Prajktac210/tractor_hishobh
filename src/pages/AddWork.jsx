@@ -152,7 +152,8 @@ function AddWork() {
   }
 
   return (
-    <div className="page-container">
+    <div className="page-container add-work-page">
+
       <div className="page-heading">
         <div>
           <h2>Add New Work</h2>
@@ -163,12 +164,14 @@ function AddWork() {
       {error && <p className="error-message">{error}</p>}
       {success && <p className="success-message">{success}</p>}
 
-      <div className="table-container customer-form">
+      <div className="table-container customer-form add-work-form">
+
         <form onSubmit={handleSubmit}>
+
           <div className="form-grid">
 
-            {/* SEARCHABLE CUSTOMER */}
-            <div style={{ position: "relative" }}>
+            {/* CUSTOMER SEARCH */}
+            <div className="customer-search-wrapper">
               <label>Select Customer</label>
 
               <input
@@ -184,38 +187,22 @@ function AddWork() {
               />
 
               {showCustomerList && (
-                <div
-                  style={{
-                    position: "absolute",
-                    top: "100%",
-                    left: 0,
-                    right: 0,
-                    background: "#fff",
-                    border: "1px solid #ddd",
-                    borderRadius: "8px",
-                    maxHeight: "220px",
-                    overflowY: "auto",
-                    zIndex: 100,
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.12)"
-                  }}
-                >
+                <div className="add-work-customer-list">
+
                   {filteredCustomers.length === 0 ? (
-                    <p style={{ padding: "12px" }}>
+                    <p className="no-customer-found">
                       No customer found.
                     </p>
                   ) : (
                     filteredCustomers.map((customer) => (
                       <div
                         key={customer._id}
+                        className="add-work-customer-item"
                         onMouseDown={() => selectCustomer(customer)}
-                        style={{
-                          padding: "12px",
-                          cursor: "pointer",
-                          borderBottom: "1px solid #eee"
-                        }}
                       >
                         <strong>{customer.customerName}</strong>
-                        <div style={{ fontSize: "13px", color: "#777" }}>
+
+                        <div>
                           {customer.mobileNumber}
                           {customer.village
                             ? ` | ${customer.village}`
@@ -224,18 +211,21 @@ function AddWork() {
                       </div>
                     ))
                   )}
+
                 </div>
               )}
 
               {selectedCustomer && (
-                <p style={{ color: "green", fontSize: "13px" }}>
+                <p className="customer-selected-message">
                   ✓ Customer Selected
                 </p>
               )}
             </div>
 
+            {/* TRACTOR */}
             <div>
               <label>Select Tractor</label>
+
               <select
                 name="tractorId"
                 value={formData.tractorId}
@@ -243,6 +233,7 @@ function AddWork() {
                 required
               >
                 <option value="">Select Tractor</option>
+
                 {tractors.map((tractor) => (
                   <option key={tractor._id} value={tractor._id}>
                     {tractor.tractorName} - {tractor.registrationNumber}
@@ -251,8 +242,10 @@ function AddWork() {
               </select>
             </div>
 
+            {/* DATE */}
             <div>
               <label>Work Date</label>
+
               <input
                 type="date"
                 name="workDate"
@@ -262,8 +255,10 @@ function AddWork() {
               />
             </div>
 
+            {/* WORK TYPE */}
             <div>
               <label>Calculation Method</label>
+
               <select
                 name="workType"
                 value={formData.workType}
@@ -278,9 +273,11 @@ function AddWork() {
               </select>
             </div>
 
+            {/* TIME UNIT */}
             {formData.workType === "Hourly" && (
               <div>
                 <label>Work Time Unit</label>
+
                 <select
                   value={timeUnit}
                   onChange={(e) => {
@@ -297,9 +294,11 @@ function AddWork() {
               </div>
             )}
 
+            {/* ACRE UNIT */}
             {formData.workType === "Per Acre" && (
               <div>
                 <label>Select Acre Quantity</label>
+
                 <select
                   value={acreUnit}
                   onChange={(e) => {
@@ -324,6 +323,7 @@ function AddWork() {
               </div>
             )}
 
+            {/* QUANTITY */}
             <div>
               <label>
                 {formData.workType === "Hourly"
@@ -361,10 +361,12 @@ function AddWork() {
               />
             </div>
 
+            {/* RATE */}
             <div>
               <label>
                 Rate per {formData.workType === "Hourly" ? "Hour" : "Acre"} (₹)
               </label>
+
               <input
                 type="number"
                 name="rate"
@@ -377,28 +379,32 @@ function AddWork() {
               />
             </div>
 
+            {/* MINUTES CONVERSION */}
             {formData.workType === "Hourly" &&
               timeUnit === "Minutes" &&
               Number(formData.quantity) > 0 && (
                 <div className="full-width">
-                  <p>
+                  <p className="work-info-message">
                     {formData.quantity} Minutes ={" "}
                     {quantityInHours.toFixed(4)} Hours
                   </p>
                 </div>
               )}
 
+            {/* ACRE INFO */}
             {formData.workType === "Per Acre" &&
               Number(formData.quantity) > 0 && (
                 <div className="full-width">
-                  <p>
+                  <p className="work-info-message">
                     Total Area: {Number(formData.quantity).toFixed(2)} Acres
                   </p>
                 </div>
               )}
 
+            {/* DESCRIPTION */}
             <div className="full-width">
               <label>Work Description</label>
+
               <textarea
                 name="description"
                 value={formData.description}
@@ -407,15 +413,20 @@ function AddWork() {
               />
             </div>
 
+            {/* TOTAL */}
             <div className="full-width">
-              <h3>Total Amount: ₹{totalAmount.toFixed(2)}</h3>
+              <div className="add-work-total">
+                <span>Total Amount</span>
+                <h3>₹{totalAmount.toFixed(2)}</h3>
+              </div>
             </div>
 
           </div>
 
-          <button type="submit" className="add-btn">
+          <button type="submit" className="add-btn save-work-btn">
             Save Work
           </button>
+
         </form>
       </div>
     </div>

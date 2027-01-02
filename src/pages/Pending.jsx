@@ -33,8 +33,7 @@ function Pending() {
       const customerSummary = {};
 
       works.forEach((work) => {
-        const customerId =
-          work.customerId?._id || work.customerId;
+        const customerId = work.customerId?._id || work.customerId;
 
         const customer = customers.find(
           (c) => String(c._id) === String(customerId)
@@ -50,19 +49,14 @@ function Pending() {
           work.customerId?.mobileNumber ||
           "";
 
-        const customerVillage =
-          customer?.village || "";
+        const customerVillage = customer?.village || "";
 
         const received = payments
           .filter(
             (p) =>
-              String(p.workId?._id || p.workId) ===
-              String(work._id)
+              String(p.workId?._id || p.workId) === String(work._id)
           )
-          .reduce(
-            (sum, p) => sum + Number(p.amount || 0),
-            0
-          );
+          .reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
         const total = Number(work.totalAmount || 0);
         const pending = Math.max(total - received, 0);
@@ -97,7 +91,6 @@ function Pending() {
 
       setPendingData(result);
       setError("");
-
     } catch (err) {
       setError(err.message || "Failed to load pending amounts");
     } finally {
@@ -139,7 +132,7 @@ function Pending() {
   }
 
   return (
-    <div className="page-container">
+    <div className="page-container pending-page">
       <div className="page-heading">
         <div>
           <h2>Pending Amount Management</h2>
@@ -149,7 +142,7 @@ function Pending() {
 
       {error && <p className="error-message">{error}</p>}
 
-      <div className="stats-container">
+      <div className="stats-container pending-stats">
         <div className="stat-card">
           <h4>Total Bill</h4>
           <h2>₹{totalBill.toLocaleString("en-IN")}</h2>
@@ -166,101 +159,124 @@ function Pending() {
         </div>
       </div>
 
-      <div className="table-container">
+      <div className="table-container pending-details">
         <h3>Customer Pending Details</h3>
 
-        <div style={{ marginBottom: "20px" }}>
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="🔍 Search customer name, mobile or village..."
-            style={{
-              width: "100%",
-              maxWidth: "450px",
-              padding: "12px 15px",
-              border: "1px solid #ddd",
-              borderRadius: "8px",
-              fontSize: "14px",
-              boxSizing: "border-box"
-            }}
-          />
+        <div className="pending-search">
+          <div className="pending-search-input">
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search customer name, mobile or village..."
+            />
 
-          {searchTerm && (
-            <button
-              type="button"
-              onClick={() => setSearchTerm("")}
-              style={{
-                marginLeft: "10px",
-                padding: "10px 15px",
-                border: "none",
-                borderRadius: "6px",
-                cursor: "pointer"
-              }}
-            >
-              Clear
-            </button>
-          )}
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm("")}
+              >
+                Clear
+              </button>
+            )}
+          </div>
 
-          <p style={{ fontSize: "13px", color: "#777" }}>
+          <p>
             Showing {filteredPendingData.length} of {pendingData.length} customers
           </p>
         </div>
 
         {filteredPendingData.length === 0 ? (
-          <p>
+          <p className="pending-empty">
             {searchTerm
               ? "No matching customer found."
               : "No Pending Amount Found 🎉"}
           </p>
         ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Customer</th>
-                <th>Mobile</th>
-                <th>Total Bill</th>
-                <th>Received</th>
-                <th>Pending</th>
-                <th>Pending Works</th>
-                <th>Status</th>
-              </tr>
-            </thead>
+          <>
+            <div className="pending-desktop-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Mobile</th>
+                    <th>Total Bill</th>
+                    <th>Received</th>
+                    <th>Pending</th>
+                    <th>Pending Works</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
 
-            <tbody>
+                <tbody>
+                  {filteredPendingData.map((customer) => (
+                    <tr key={customer.customerId}>
+                      <td><strong>{customer.customerName}</strong></td>
+                      <td>{customer.customerMobile || "-"}</td>
+                      <td>₹{customer.totalBill.toLocaleString("en-IN")}</td>
+                      <td>₹{customer.totalReceived.toLocaleString("en-IN")}</td>
+                      <td>
+                        <strong className="pending-amount">
+                          ₹{customer.totalPending.toLocaleString("en-IN")}
+                        </strong>
+                      </td>
+                      <td>{customer.pendingWorks}</td>
+                      <td>
+                        <span className={`pending-status ${customer.totalReceived > 0 ? "partial" : "unpaid"}`}>
+                          {customer.totalReceived > 0 ? "Partial" : "Pending"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="pending-mobile-cards">
               {filteredPendingData.map((customer) => (
-                <tr key={customer.customerId}>
-                  <td>
-                    <strong>{customer.customerName}</strong>
-                  </td>
+                <div className="pending-mobile-card" key={customer.customerId}>
+                  <div className="pending-card-heading">
+                    <div>
+                      <h4>{customer.customerName}</h4>
+                      <p>{customer.customerVillage || "Village not available"}</p>
+                    </div>
 
-                  <td>{customer.customerMobile || "-"}</td>
+                    <span className={`pending-status ${customer.totalReceived > 0 ? "partial" : "unpaid"}`}>
+                      {customer.totalReceived > 0 ? "Partial" : "Pending"}
+                    </span>
+                  </div>
 
-                  <td>
-                    ₹{customer.totalBill.toLocaleString("en-IN")}
-                  </td>
+                  <p className="pending-card-mobile">
+                    Mobile: {customer.customerMobile || "-"}
+                  </p>
 
-                  <td>
-                    ₹{customer.totalReceived.toLocaleString("en-IN")}
-                  </td>
+                  <div className="pending-card-details">
+                    <div>
+                      <span>Total Bill</span>
+                      <strong>₹{customer.totalBill.toLocaleString("en-IN")}</strong>
+                    </div>
 
-                  <td>
-                    <strong style={{ color: "#dc2626" }}>
-                      ₹{customer.totalPending.toLocaleString("en-IN")}
-                    </strong>
-                  </td>
+                    <div>
+                      <span>Received</span>
+                      <strong>₹{customer.totalReceived.toLocaleString("en-IN")}</strong>
+                    </div>
 
-                  <td>{customer.pendingWorks}</td>
+                    <div>
+                      <span>Pending Amount</span>
+                      <strong className="pending-amount">
+                        ₹{customer.totalPending.toLocaleString("en-IN")}
+                      </strong>
+                    </div>
 
-                  <td>
-                    {customer.totalReceived > 0
-                      ? "Partial"
-                      : "Pending"}
-                  </td>
-                </tr>
+                    <div>
+                      <span>Pending Works</span>
+                      <strong>{customer.pendingWorks}</strong>
+                    </div>
+                  </div>
+                </div>
               ))}
-            </tbody>
-          </table>
+            </div>
+          </>
         )}
       </div>
     </div>

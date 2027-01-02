@@ -306,3 +306,78 @@ export const getCustomerPayments = async (customerId) => {
 
   return data;
 };
+
+// ADD EXPENSE
+export const addExpense = async (expenseData) => {
+  const response = await fetch(`${API_URL}/expenses/add`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${localStorage.getItem("token")}`
+    },
+    body: JSON.stringify(expenseData)
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to add expense");
+  }
+
+  return data;
+};
+
+// GET ALL EXPENSES
+export const getAllExpenses = async () => {
+  const response = await fetch(`${API_URL}/expenses`, {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`
+    }
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to fetch expenses");
+  }
+
+  return data;
+};
+
+// UPDATE EXPENSE
+export const updateExpense = async (id, expenseData) => {
+  const response = await fetch(`${API_URL}/expenses/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${localStorage.getItem("token")}`
+    },
+    body: JSON.stringify(expenseData)
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to update expense");
+  }
+
+  return data;
+};
+
+// DELETE EXPENSE
+export const deleteExpense = async (id) => {
+  const response = await fetch(`${API_URL}/expenses/${id}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`
+    }
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to delete expense");
+  }
+
+  return data;
+};

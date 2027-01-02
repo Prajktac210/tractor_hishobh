@@ -1,5 +1,7 @@
 
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import {
   ResponsiveContainer,
   BarChart,
@@ -18,11 +20,12 @@ import {
 import { getAllTractors } from "../services/api";
 
 const Dashboard = () => {
+  const navigate = useNavigate();
+
   const [tractors, setTractors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch tractors from MongoDB
   useEffect(() => {
     const fetchTractors = async () => {
       try {
@@ -52,7 +55,6 @@ const Dashboard = () => {
     (tractor) => tractor.status === "Inactive"
   ).length;
 
-  // Financial demo data - database integration later
   const financialData = [
     { month: "Jan", income: 0, expenses: 0, profit: 0 },
     { month: "Feb", income: 0, expenses: 0, profit: 0 },
@@ -104,7 +106,11 @@ const Dashboard = () => {
           <p>Here's what's happening with your tractor business today.</p>
         </div>
 
-        <button className="add-work-btn">
+        <button
+          className="add-work-btn"
+          type="button"
+          onClick={() => navigate("/add-work")}
+        >
           + Add New Work
         </button>
       </div>
@@ -157,8 +163,8 @@ const Dashboard = () => {
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={financialData}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="month" />
-              <YAxis />
+              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+              <YAxis tick={{ fontSize: 11 }} />
               <Tooltip />
               <Legend />
 
@@ -174,8 +180,8 @@ const Dashboard = () => {
           <ResponsiveContainer width="100%" height={250}>
             <AreaChart data={financialData}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="month" />
-              <YAxis />
+              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+              <YAxis tick={{ fontSize: 11 }} />
               <Tooltip />
               <Legend />
 
@@ -199,8 +205,8 @@ const Dashboard = () => {
         <ResponsiveContainer width="100%" height={280}>
           <LineChart data={financialData}>
             <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="month" />
-            <YAxis />
+            <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+            <YAxis tick={{ fontSize: 11 }} />
             <Tooltip />
             <Legend />
 
@@ -227,6 +233,7 @@ const Dashboard = () => {
 
         <div className="dashboard-card">
           <h3>Recent Activities</h3>
+
           <p className="empty-message">
             No recent activities available.
           </p>

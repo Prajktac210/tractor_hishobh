@@ -43,7 +43,6 @@ function Customers() {
     fetchCustomers();
   }, []);
 
-  // CUSTOMER SEARCH
   const filteredCustomers = customers.filter((customer) => {
     const search = searchTerm.toLowerCase().trim();
 
@@ -121,7 +120,6 @@ function Customers() {
       setSuccess("");
 
       await deleteCustomer(id);
-
       setSuccess("Customer Deleted Successfully!");
       await fetchCustomers();
     } catch (error) {
@@ -254,7 +252,6 @@ function Customers() {
       )}
 
       <div className="stats-container">
-
         <div className="stat-card">
           <h3>Total Customers</h3>
           <h2>{customers.length}</h2>
@@ -269,98 +266,144 @@ function Customers() {
           <h3>Pending Amount</h3>
           <h2>₹0</h2>
         </div>
-
       </div>
 
       <div className="table-container">
-
         <h3>Customer List</h3>
 
-        {/* SEARCH BAR */}
-        <div style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "10px",
-          margin: "15px 0 20px",
-          border: "1px solid #ddd",
-          borderRadius: "8px",
-          padding: "0 12px",
-          background: "#fff"
-        }}>
-          <span style={{ fontSize: "20px" }}>🔍</span>
+        <div className="customer-search">
+          <span>🔍</span>
 
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by customer name, mobile number or village..."
-            style={{
-              width: "100%",
-              padding: "13px 5px",
-              border: "none",
-              outline: "none",
-              fontSize: "14px",
-              background: "transparent"
-            }}
+            placeholder="Search by name, mobile number or village..."
           />
 
           {searchTerm && (
             <button
               type="button"
               onClick={() => setSearchTerm("")}
-              style={{
-                border: "none",
-                background: "transparent",
-                cursor: "pointer",
-                fontSize: "18px"
-              }}
             >
               ✕
             </button>
           )}
         </div>
 
-        <p style={{ color: "#777", marginBottom: "12px" }}>
+        <p className="customer-count">
           Showing {filteredCustomers.length} of {customers.length} customers
         </p>
 
-        <table>
-          <thead>
-            <tr>
-              <th>Customer Name</th>
-              <th>Mobile Number</th>
-              <th>Village</th>
-              <th>Total Work</th>
-              <th>Pending Amount</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
+        {loading ? (
+          <p>Loading customers...</p>
+        ) : filteredCustomers.length === 0 ? (
+          <p className="customer-empty">
+            {searchTerm
+              ? "No matching customer found."
+              : "No customers found."}
+          </p>
+        ) : (
+          <>
+            {/* DESKTOP TABLE */}
+            <div className="customer-desktop-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Customer Name</th>
+                    <th>Mobile Number</th>
+                    <th>Village</th>
+                    <th>Total Work</th>
+                    <th>Pending Amount</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
 
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan="7">Loading customers...</td>
-              </tr>
-            ) : filteredCustomers.length === 0 ? (
-              <tr>
-                <td colSpan="7" style={{ textAlign: "center" }}>
-                  {searchTerm
-                    ? "No matching customer found."
-                    : "No customers found."}
-                </td>
-              </tr>
-            ) : (
-              filteredCustomers.map((customer) => (
-                <tr key={customer._id}>
-                  <td>{customer.customerName}</td>
-                  <td>{customer.mobileNumber}</td>
-                  <td>{customer.village || "-"}</td>
-                  <td>-</td>
-                  <td>₹0</td>
-                  <td>{customer.status}</td>
+                <tbody>
+                  {filteredCustomers.map((customer) => (
+                    <tr key={customer._id}>
+                      <td>{customer.customerName}</td>
+                      <td>{customer.mobileNumber}</td>
+                      <td>{customer.village || "-"}</td>
+                      <td>-</td>
+                      <td>₹0</td>
+                      <td>{customer.status}</td>
+                      <td>
+                        <button
+                          className="edit-btn"
+                          onClick={() => handleEdit(customer)}
+                        >
+                          Edit
+                        </button>
 
-                  <td>
+                        <button
+                          className="delete-btn"
+                          onClick={() => handleDelete(customer._id)}
+                        >
+                          Delete
+                        </button>
+
+                        <button
+                          className="add-btn"
+                          onClick={() =>
+                            navigate(`/customers/${customer._id}/history`)
+                          }
+                        >
+                          View History
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* MOBILE CUSTOMER CARDS */}
+            <div className="customer-mobile-cards">
+              {filteredCustomers.map((customer) => (
+                <div className="mobile-customer-card" key={customer._id}>
+
+                  <div className="mobile-customer-heading">
+                    <div>
+                      <h4>{customer.customerName}</h4>
+                      <p>{customer.village || "Village not added"}</p>
+                    </div>
+
+                    <span
+                      className={`customer-status ${
+                        customer.status === "Active"
+                          ? "active"
+                          : "inactive"
+                      }`}
+                    >
+                      {customer.status}
+                    </span>
+                  </div>
+
+                  <div className="mobile-customer-details">
+                    <div>
+                      <span>Mobile Number</span>
+                      <strong>{customer.mobileNumber}</strong>
+                    </div>
+
+                    <div>
+                      <span>Total Work</span>
+                      <strong>-</strong>
+                    </div>
+
+                    <div>
+                      <span>Pending Amount</span>
+                      <strong>₹0</strong>
+                    </div>
+
+                    <div>
+                      <span>Address</span>
+                      <strong>{customer.address || "-"}</strong>
+                    </div>
+                  </div>
+
+                  <div className="mobile-customer-actions">
                     <button
                       className="edit-btn"
                       onClick={() => handleEdit(customer)}
@@ -383,13 +426,13 @@ function Customers() {
                     >
                       View History
                     </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+                  </div>
 
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
     </div>
