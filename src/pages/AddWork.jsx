@@ -10,6 +10,9 @@ function AddWork() {
   const [customers, setCustomers] = useState([]);
   const [tractors, setTractors] = useState([]);
 
+  const [customerSearch, setCustomerSearch] = useState("");
+  const [showCustomerList, setShowCustomerList] = useState(false);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -44,6 +47,46 @@ function AddWork() {
 
     fetchData();
   }, []);
+
+  const selectedCustomer = customers.find(
+    (customer) => customer._id === formData.customerId
+  );
+
+  const filteredCustomers = customers.filter((customer) => {
+    const search = customerSearch.toLowerCase().trim();
+
+    return (
+      customer.customerName?.toLowerCase().includes(search) ||
+      customer.mobileNumber?.includes(search) ||
+      customer.village?.toLowerCase().includes(search)
+    );
+  });
+
+  const selectCustomer = (customer) => {
+    setFormData((prev) => ({
+      ...prev,
+      customerId: customer._id
+    }));
+
+    setCustomerSearch(
+      `${customer.customerName} - ${customer.mobileNumber}`
+    );
+
+    setShowCustomerList(false);
+    setError("");
+    setSuccess("");
+  };
+
+  const handleCustomerSearch = (value) => {
+    setCustomerSearch(value);
+
+    setFormData((prev) => ({
+      ...prev,
+      customerId: ""
+    }));
+
+    setShowCustomerList(true);
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -90,6 +133,8 @@ function AddWork() {
         description: ""
       });
 
+      setCustomerSearch("");
+      setShowCustomerList(false);
       setTimeUnit("Hours");
       setAcreUnit("Custom");
 
@@ -122,21 +167,71 @@ function AddWork() {
         <form onSubmit={handleSubmit}>
           <div className="form-grid">
 
-            <div>
+            {/* SEARCHABLE CUSTOMER */}
+            <div style={{ position: "relative" }}>
               <label>Select Customer</label>
-              <select
-                name="customerId"
-                value={formData.customerId}
-                onChange={handleChange}
-                required
-              >
-                <option value="">Select Customer</option>
-                {customers.map((customer) => (
-                  <option key={customer._id} value={customer._id}>
-                    {customer.customerName}
-                  </option>
-                ))}
-              </select>
+
+              <input
+                type="text"
+                value={customerSearch}
+                onChange={(e) =>
+                  handleCustomerSearch(e.target.value)
+                }
+                onFocus={() => setShowCustomerList(true)}
+                placeholder="Search name, mobile or village..."
+                autoComplete="off"
+                required={!formData.customerId}
+              />
+
+              {showCustomerList && (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "100%",
+                    left: 0,
+                    right: 0,
+                    background: "#fff",
+                    border: "1px solid #ddd",
+                    borderRadius: "8px",
+                    maxHeight: "220px",
+                    overflowY: "auto",
+                    zIndex: 100,
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.12)"
+                  }}
+                >
+                  {filteredCustomers.length === 0 ? (
+                    <p style={{ padding: "12px" }}>
+                      No customer found.
+                    </p>
+                  ) : (
+                    filteredCustomers.map((customer) => (
+                      <div
+                        key={customer._id}
+                        onMouseDown={() => selectCustomer(customer)}
+                        style={{
+                          padding: "12px",
+                          cursor: "pointer",
+                          borderBottom: "1px solid #eee"
+                        }}
+                      >
+                        <strong>{customer.customerName}</strong>
+                        <div style={{ fontSize: "13px", color: "#777" }}>
+                          {customer.mobileNumber}
+                          {customer.village
+                            ? ` | ${customer.village}`
+                            : ""}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+
+              {selectedCustomer && (
+                <p style={{ color: "green", fontSize: "13px" }}>
+                  ✓ Customer Selected
+                </p>
+              )}
             </div>
 
             <div>

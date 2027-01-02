@@ -16,6 +16,8 @@ import Customers from "./pages/Customers";
 import AddWork from "./pages/AddWork";
 import CustomerHistory from "./pages/CustomerHistory";
 import "./App.css";
+import Payments from "./pages/Payments";
+import Pending from "./pages/Pending";
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("token");
@@ -95,7 +97,26 @@ function App() {
             </ProtectedRoute>
           }
         />
-
+<Route
+  path="/payments"
+  element={
+    <ProtectedRoute>
+      <DashboardLayout>
+        <Payments />
+      </DashboardLayout>
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/pending"
+  element={
+    <ProtectedRoute>
+      <DashboardLayout>
+        <Pending />
+      </DashboardLayout>
+    </ProtectedRoute>
+  }
+/>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />

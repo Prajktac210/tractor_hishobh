@@ -8,7 +8,7 @@ const tractorRoutes = require("./routes/tractorRoutes");
 const authRoutes = require("./routes/authRoutes");
 const customerRoutes = require("./routes/customerRoutes");
 const workRoutes = require("./routes/workRoutes");
-
+const paymentRoutes = require("./routes/paymentRoutes");
 const app = express();
 
 app.use(cors({ origin: "http://localhost:5173" }));
@@ -18,7 +18,7 @@ app.use("/api/tractors", tractorRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/customers", customerRoutes);
 app.use("/api/works", workRoutes);
-
+app.use("/api/payments", paymentRoutes);
 app.get("/", (req, res) => {
   res.send("Tractor Hishob Backend is Running!");
 });

@@ -13,6 +13,7 @@ function Customers() {
 
   const [showForm, setShowForm] = useState(false);
   const [customers, setCustomers] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -41,6 +42,17 @@ function Customers() {
   useEffect(() => {
     fetchCustomers();
   }, []);
+
+  // CUSTOMER SEARCH
+  const filteredCustomers = customers.filter((customer) => {
+    const search = searchTerm.toLowerCase().trim();
+
+    return (
+      customer.customerName?.toLowerCase().includes(search) ||
+      customer.mobileNumber?.includes(search) ||
+      customer.village?.toLowerCase().includes(search)
+    );
+  });
 
   const handleChange = (e) => {
     setFormData({
@@ -261,7 +273,56 @@ function Customers() {
       </div>
 
       <div className="table-container">
+
         <h3>Customer List</h3>
+
+        {/* SEARCH BAR */}
+        <div style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "10px",
+          margin: "15px 0 20px",
+          border: "1px solid #ddd",
+          borderRadius: "8px",
+          padding: "0 12px",
+          background: "#fff"
+        }}>
+          <span style={{ fontSize: "20px" }}>🔍</span>
+
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search by customer name, mobile number or village..."
+            style={{
+              width: "100%",
+              padding: "13px 5px",
+              border: "none",
+              outline: "none",
+              fontSize: "14px",
+              background: "transparent"
+            }}
+          />
+
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              style={{
+                border: "none",
+                background: "transparent",
+                cursor: "pointer",
+                fontSize: "18px"
+              }}
+            >
+              ✕
+            </button>
+          )}
+        </div>
+
+        <p style={{ color: "#777", marginBottom: "12px" }}>
+          Showing {filteredCustomers.length} of {customers.length} customers
+        </p>
 
         <table>
           <thead>
@@ -281,12 +342,16 @@ function Customers() {
               <tr>
                 <td colSpan="7">Loading customers...</td>
               </tr>
-            ) : customers.length === 0 ? (
+            ) : filteredCustomers.length === 0 ? (
               <tr>
-                <td colSpan="7">No customers found.</td>
+                <td colSpan="7" style={{ textAlign: "center" }}>
+                  {searchTerm
+                    ? "No matching customer found."
+                    : "No customers found."}
+                </td>
               </tr>
             ) : (
-              customers.map((customer) => (
+              filteredCustomers.map((customer) => (
                 <tr key={customer._id}>
                   <td>{customer.customerName}</td>
                   <td>{customer.mobileNumber}</td>
@@ -324,6 +389,7 @@ function Customers() {
             )}
           </tbody>
         </table>
+
       </div>
 
     </div>

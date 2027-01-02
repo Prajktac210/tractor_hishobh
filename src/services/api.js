@@ -249,3 +249,60 @@ export const getCustomerWorks = async (customerId) => {
 
   return data;
 };
+
+// ADD PAYMENT
+export const addPayment = async (paymentData) => {
+  const response = await fetch(`${API_URL}/payments/add`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${localStorage.getItem("token")}`
+    },
+    body: JSON.stringify(paymentData)
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to add payment");
+  }
+
+  return data;
+};
+
+// GET ALL PAYMENTS
+export const getAllPayments = async () => {
+  const response = await fetch(`${API_URL}/payments`, {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`
+    }
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to fetch payments");
+  }
+
+  return data;
+};
+
+// GET CUSTOMER PAYMENT HISTORY
+export const getCustomerPayments = async (customerId) => {
+  const response = await fetch(
+    `${API_URL}/payments/customer/${customerId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`
+      }
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to fetch customer payments");
+  }
+
+  return data;
+};
